@@ -1,0 +1,32 @@
+{
+  "name": "permit-tracker",
+  "version": "1.0.0",
+  "description": "Permit lifecycle — filing, status tracking, inspection scheduling, expiry alerts",
+  "category": "ops",
+  "entities": {
+    "produces": ["permit"],
+    "consumes": ["job"],
+    "extends": {}
+  },
+  "tools": [
+    { "name": "file-permit", "description": "File a new permit application with the jurisdiction", "permissions": ["job:read", "permit:write"] },
+    { "name": "check-status", "description": "Check the current status of a filed permit", "permissions": ["permit:read"] },
+    { "name": "schedule-inspection", "description": "Schedule an inspection date for a permitted job", "permissions": ["permit:write", "job:read"] }
+  ],
+  "hooks": [
+    { "event": "PermitApproved", "action": "notify-crew", "type": "post" },
+    { "event": "InspectionScheduled", "action": "update-job-schedule", "type": "post" }
+  ],
+  "dependencies": [],
+  "externalServices": [],
+  "config": {
+    "default_jurisdiction": { "type": "string", "default": "" },
+    "auto_check_interval": { "type": "string", "default": "daily" }
+  },
+  "agents": [
+    { "name": "permit-agent", "description": "Permit filing, status tracking, inspection scheduling", "capabilities": ["permit:file", "permit:check", "inspection:schedule"] }
+  ],
+  "cron": [
+    { "name": "permit-status-check", "schedule": "0 9 * * 1-5", "action": "check-all-pending", "description": "Check status of all pending permits weekday mornings" }
+  ]
+}
